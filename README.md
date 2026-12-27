@@ -22,6 +22,9 @@ The project transforms a Superstore workbook into validated analytical datasets,
 | Excel and CSV | Data source and analytical exports |
 
 ## Dataset
+**Data Source:** [Tableau Public – Sample Superstore Dataset](https://public.tableau.com/app/learn/sample-data)
+
+This project uses Tableau's fictional retail dataset for educational and portfolio purposes.
 
 The Superstore workbook contains three related worksheets: Orders (10,194 order lines), Returns (296 returned order IDs) and People (four regional managers). Order ID is repeated across product lines; Row ID uniquely identifies each line.
 
