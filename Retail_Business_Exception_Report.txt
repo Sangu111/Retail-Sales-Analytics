@@ -1,0 +1,25 @@
+﻿RETAIL BUSINESS EXCEPTION REPORT
+================================
+
+BUSINESS PERFORMANCE
+
+Total Records: 10194
+Profit Margin (percentage): 12.56
+Loss-Making Order Lines: 1901
+Loss Percentage: 18.65
+Total Loss Amount: 157038.93
+
+BUSINESS THRESHOLDS
+
+Minimum Profit Margin: 10
+Maximum Loss Percentage: 20
+Maximum Loss Amount: 200000
+
+EXCEPTION SUMMARY
+
+Total Alerts: 0
+
+No business exceptions detected. All monitored KPIs are within acceptable limits.
+
+================================
+Generated automatically using Microsoft Power Automate Desktop.
