@@ -1,0 +1,40 @@
+
+FUNCTION Main_copy GLOBAL
+    Excel.LaunchExcel.LaunchAndOpenUnderExistingProcess Path: $'''D:\\Retail_Sales_Analytics_Project\\Dataset\\superstore_cleaned.xlsx''' Visible: True ReadOnly: True UseMachineLocale: False Instance=> ExcelInstance
+    Excel.ReadFromExcel.ReadAllCells Instance: ExcelInstance GetCellContentsMode: Excel.GetCellContentsMode.TypedValues FirstLineIsHeader: True RangeValue=> ExcelData
+    SET TotalSales TO 0
+    SET TotalProfit TO 0
+    SET TotalQuantity TO 0
+    SET LossTransactions TO 0
+    SET TotalLoss TO 0
+    LOOP FOREACH CurrentItem IN ExcelData
+        SET TotalSales TO TotalSales + CurrentItem['Sales']
+        SET TotalProfit TO TotalProfit + CurrentItem['Profit']
+        SET TotalQuantity TO TotalQuantity + CurrentItem['Quantity']
+        IF CurrentItem['Profit'] < 0 THEN
+            SET LossTransactions TO LossTransactions + 1
+            SET TotalLoss TO TotalLoss - CurrentItem['Profit']
+        END
+    END
+    Text.FromNumber Number: TotalSales DecimalPlaces: 2 UseThousandsSeparator: True FormattedNumber=> FormattedSales
+    Text.FromNumber Number: TotalProfit DecimalPlaces: 2 UseThousandsSeparator: True FormattedNumber=> FormattedProfit
+    Text.FromNumber Number: TotalLoss DecimalPlaces: 2 UseThousandsSeparator: True FormattedNumber=> FormattedLoss
+    Excel.CloseExcel.Close Instance: ExcelInstance
+    Excel.LaunchExcel.LaunchUnderExistingProcess Visible: True UseMachineLocale: False Instance=> ReportExcel
+    SET ReportData TO {['Metric', 'Value'], ['Total Records', ExcelData.RowsCount], ['Total Sales', TotalSales], ['Total Profit', TotalProfit], ['Total Quantity', TotalQuantity], ['Loss-Making Order Lines', LossTransactions], ['Total Loss Amount', TotalLoss] }
+    Excel.WriteToExcel.WriteCell Instance: ReportExcel Value: ReportData Column: $'''A''' Row: 1
+    Excel.ResizeColumnsOrRows.AutofitRangeOfColumns Instance: ReportExcel StartColumn: $'''A''' EndColumn: $'''B'''
+    Excel.SaveExcel.SaveAs Instance: ReportExcel DocumentFormat: Excel.ExcelFormat.OpenXmlWorkbook DocumentPath: $'''D:\\Retail_Sales_Analytics_Project\\Results\\Automated_Retail_Sales_Report.xlsx'''
+    Excel.CloseExcel.Close Instance: ReportExcel
+    Display.ShowMessageDialog.ShowMessage Title: $'''Retail Sales Automation Report''' Message: $'''RETAIL SALES PERFORMANCE SUMMARY
+
+Total Records: %ExcelData.RowsCount%
+Total Sales: %FormattedSales%
+Total Profit: %FormattedProfit%
+Total Quantity: %TotalQuantity%
+
+LOSS ANALYSIS
+
+Loss-Making Order Lines: %LossTransactions%
+Total Loss Amount: %FormattedLoss%''' Icon: Display.Icon.Information Buttons: Display.Buttons.OK DefaultButton: Display.DefaultButton.Button1 IsTopMost: True ButtonPressed=> ButtonPressed
+END FUNCTION

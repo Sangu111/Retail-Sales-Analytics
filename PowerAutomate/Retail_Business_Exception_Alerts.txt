@@ -1,0 +1,63 @@
+Excel.LaunchExcel.LaunchAndOpenUnderExistingProcess Path: $'''D:\\Retail_Sales_Analytics_Project\\Results\\Automated_Retail_Sales_Report.xlsx''' Visible: True ReadOnly: True UseMachineLocale: False Instance=> ExcelInstance
+Excel.ReadFromExcel.ReadAllCells Instance: ExcelInstance GetCellContentsMode: Excel.GetCellContentsMode.TypedValues FirstLineIsHeader: True RangeValue=> ReportData
+SET TotalRecords TO ReportData[0]['Value']
+SET TotalSales TO ReportData[1]['Value']
+SET TotalProfit TO ReportData[2]['Value']
+SET TotalQuantity TO ReportData[3]['Value']
+SET LossTransactions TO ReportData[4]['Value']
+SET TotalLoss TO ReportData[5]['Value']
+SET ProfitMargin TO (TotalProfit / TotalSales) * 100
+SET LossPercentage TO (LossTransactions / TotalRecords) * 100
+SET ProfitMarginThreshold TO 15
+SET LossPercentageThreshold TO 15
+SET TotalLossThreshold TO 100000
+SET AlertCount TO 0
+SET AlertMessage TO ''
+IF ProfitMargin < ProfitMarginThreshold THEN
+    SET AlertCount TO AlertCount + 1
+    SET AlertMessage TO $'''%AlertMessage%WARNING: Profit margin is below the minimum business threshold.'''
+END
+IF LossPercentage > LossPercentageThreshold THEN
+    SET AlertCount TO AlertCount + 1
+    SET AlertMessage TO $'''%AlertMessage%
+WARNING: Loss-making order line percentage exceeds the acceptable business threshold.'''
+END
+IF TotalLoss > TotalLossThreshold THEN
+    SET AlertCount TO AlertCount + 1
+    SET AlertMessage TO $'''%AlertMessage%
+WARNING: Total loss amount exceeds the maximum acceptable business threshold.'''
+END
+Text.FromNumber Number: ProfitMargin DecimalPlaces: 2 UseThousandsSeparator: False FormattedNumber=> FormattedMargin
+Text.FromNumber Number: LossPercentage DecimalPlaces: 2 UseThousandsSeparator: False FormattedNumber=> FormattedLossPercentage
+Text.FromNumber Number: TotalLoss DecimalPlaces: 2 UseThousandsSeparator: False FormattedNumber=> FormattedTotalLoss
+Excel.CloseExcel.Close Instance: ExcelInstance
+IF AlertCount = 0 THEN
+    SET AlertMessage TO $'''No business exceptions detected. All monitored KPIs are within acceptable limits.'''
+END
+SET ExceptionReport TO $'''RETAIL BUSINESS EXCEPTION REPORT
+================================
+
+BUSINESS PERFORMANCE
+
+Total Records: %TotalRecords%
+Profit Margin (percentage): %FormattedMargin%
+Loss-Making Order Lines: %LossTransactions%
+Loss Percentage: %FormattedLossPercentage%
+Total Loss Amount: %FormattedTotalLoss%
+
+BUSINESS THRESHOLDS
+
+Minimum Profit Margin: %ProfitMarginThreshold%
+Maximum Loss Percentage: %LossPercentageThreshold%
+Maximum Loss Amount: %TotalLossThreshold%
+
+EXCEPTION SUMMARY
+
+Total Alerts: %AlertCount%
+
+%AlertMessage%
+
+================================
+Generated automatically using Microsoft Power Automate Desktop.'''
+File.WriteText File: $'''D:\\Retail_Sales_Analytics_Project\\Results\\Retail_Business_Exception_Report.txt''' TextToWrite: ExceptionReport AppendNewLine: True IfFileExists: File.IfFileExists.Overwrite Encoding: File.FileEncoding.UTF8
+Display.ShowMessageDialog.ShowMessage Title: $'''Retail Business Exception Alerts''' Message: ExceptionReport Icon: Display.Icon.Information Buttons: Display.Buttons.OK DefaultButton: Display.DefaultButton.Button1 IsTopMost: True ButtonPressed=> ButtonPressed
