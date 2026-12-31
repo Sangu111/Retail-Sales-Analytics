@@ -155,9 +155,25 @@ The following evidence is stored under `Screenshots/PowerAutomate/` in the local
 | `05_Automated_Excel_Report` | Six-metric Excel report (presentation formatting added manually) |
 | `06_Business_Exception_Report` | Three-alert text report |
 | `07_No_Alert_Test` | Zero-alert test with relaxed thresholds |
+### Automated Retail Sales Report
+
+Excel KPI summary generated using Power Automate Desktop.
+
+![Automated Retail Sales Report](Screenshots/PowerAutomate/05_Automated_Excel_Report.png)
+
+### Business Exception Report – 3 Alerts
+
+Successful detection of three business threshold violations.
+
+![Business Exception Report](Screenshots/PowerAutomate/06_Business_Exception_Report.png)
+
+### Scenario Validation – 0 Alerts
+
+Successful validation using relaxed business thresholds.
+
+![No Alert Test](Screenshots/PowerAutomate/07_No_Alert_Test.png)
 
 ## Business findings
-
 - **Sales growth:** 2026 sales reached 745,567.53, up 21.44% compared with 2025.
 - **Category performance:** Technology leads sales at 839,893.35. Furniture generated 754,747.91 in sales but only a 2.61% profit margin, making it a priority for profitability analysis.
 - **Regional performance:** West leads regional profit (110,798.64); Central has the lowest regional profit margin (7.92%).
